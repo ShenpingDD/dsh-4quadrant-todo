@@ -1,6 +1,6 @@
 {
   "name": "dsh-4quadrant-todo",
-  "version": "2.2.3",
+  "version": "2.3.0",
   "description": "Four-quadrant todos for DeepSeek Harness, two-way synced with Feishu (Lark) Tasks",
   "type": "module",
   "main": "lib/index.js",
@@ -52,6 +52,6 @@
   },
   "engines": {
     "node": ">=20",
-    "dsh": ">=0.2.2-rc.1 <0.3.0-0"
+    "dsh": "^0.3.0-rc.2"
   }
 }

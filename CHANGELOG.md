@@ -2,6 +2,18 @@
 
 本文件记录面向使用者的变化。格式参考 [Keep a Changelog](https://keepachangelog.com/zh-CN/1.1.0/)，版本号遵循 [语义化版本](https://semver.org/lang/zh-CN/)。
 
+## [2.3.0] — 2026-12-15
+
+### 变更
+- 适配 DeepSeek Harness 0.3.0-rc.2：`engines.dsh` 从 `>=0.2.2-rc.1 <0.3.0-0` 改为 `^0.3.0-rc.2`。功能代码没有破坏性改动——0.3.0 仍支持原来的客户端模块加载格式与 React 19，四个插槽（`sidebar.panellist`、`main`、`conversation.input.dock`、`shell.overlay`）在 0.3.0-rc.2 桌面端实测全部 active。
+
+### 新增
+- `lark-cli` 的查找顺序：`LARK_CLI` 环境变量 → 飞书官方连接器（`@deepseek-ai/dsh-feishu`）配置的 `binDir` → 连接器默认的 `@larksuite/cli` 包 `bin/` → PATH。装了飞书连接器后，本插件直接复用它自带的 lark-cli 与登录态，不必再单独全局安装。
+- 新增 `tests/host-rules/verify-cli-resolution.mjs`（7/7 通过）。
+
+### 修复
+- 两处“安装 lark-cli”的提示把包名写成了不存在的 `@larksuite/lark-cli`，改为 `@larksuite/cli`，并提示可在「插件 → 连接器 → 飞书」安装连接器。
+
 ## [2.2.3] — 2026-11-24
 
 ### 安全

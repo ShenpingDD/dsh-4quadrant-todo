@@ -3,7 +3,7 @@
 <p>
   <a href="https://github.com/ShenpingDD/dsh-4quadrant-todo/releases/latest"><img alt="release" src="https://img.shields.io/github/v/release/ShenpingDD/dsh-4quadrant-todo?label=release&color=2f6f4f"></a>
   <a href="LICENSE"><img alt="license" src="https://img.shields.io/github/license/ShenpingDD/dsh-4quadrant-todo?label=license&color=2f6f4f"></a>
-  <a href="package.json"><img alt="DSH" src="https://img.shields.io/badge/DSH-0.2.2--rc.5-1f6feb"></a>
+  <a href="package.json"><img alt="DSH" src="https://img.shields.io/badge/DSH-0.3.0--rc.2-1f6feb"></a>
   <a href="https://awesome-dsh-plugin.com/p/ShenpingDD/dsh-4quadrant-todo/"><img alt="listed in awesome-dsh-plugin" src="https://img.shields.io/badge/awesome--dsh--plugin-listed-2f6f4f"></a>
 </p>
 
@@ -26,7 +26,7 @@
 
 宿主端（`lib/index.js`）在 harness 的 `webServer` 上注册 JSON 路由，负责待办读写、导入导出、提醒与飞书同步；数据落在一个本地 JSON 文件里。除此之外不碰任何东西：不开新窗口、不起独立服务，卸载这个包，面板与待办条一起消失。
 
-> 前提是你已经有一个可用的 DSH 环境（本次发布验证在 **0.2.2-rc.5**）。还没装 DSH 的话请先装它——单独装这个包不会有任何效果。
+> 前提是你已经有一个可用的 DSH 环境（本次发布验证在 **0.3.0-rc.2**）。还没装 DSH 的话请先装它——单独装这个包不会有任何效果。
 
 ## 🚀 快速开始
 
@@ -74,10 +74,11 @@ UI 自动化脚本（`tests/cdp-harness.mjs`）默认指向最初开发用的 Wi
 
 在面板右上角点「飞书同步」：那里能看到 `lark-cli` 装没装、飞书账号登没登、四个象限各对应哪个飞书清单，也能直接生成一次性的飞书授权链接（浏览器确认或飞书扫码，窗口会自动检测结果）。四象限用四个飞书任务清单承载：一个象限对应一个清单，在飞书里把任务拖进/拖出清单，下一轮同步就会把象限变化带回本地。
 
-前置条件（一次就好）：
+前置条件（一次就好），二选一：
 
-1. 本机装 `lark-cli` 并登录出用户身份（`lark-cli auth status` 里 `user` 为 ready）。
-2. 授权范围含 `task:task:read`、`task:task:write`、`task:tasklist:read`、`task:tasklist:write`；缺哪个面板里会直接写出来。
+1. **（推荐）装飞书官方连接器**：在 DSH 的「插件 → 连接器 → 飞书」安装并连接账号。连接器自带 `lark-cli` 和登录态，本插件会优先复用它（连接器配置里改过 `binDir` 的也认）。
+2. 或者本机自己装 `lark-cli` 并登录出用户身份（`lark-cli auth status` 里 `user` 为 ready）：`npm install -g @larksuite/cli`。
+3. 授权范围含 `task:task:read`、`task:task:write`、`task:tasklist:read`、`task:tasklist:write`；缺哪个面板里会直接写出来。
 
 面板里的顺序：点「生成飞书授权链接」→ 在浏览器完成确认 → 状态变「可用」→ 点「帮我创建四个清单」（默认 `🔥 紧急且重要`、`⛰️ 紧急不重要`、`⛳ 重要不紧急`、`🛶 不重要不紧急`；也可以自己在飞书建好后在下拉里选）→「保存映射」→ 先「立即预演」看统计，再「立即同步」。
 
@@ -90,7 +91,7 @@ node scripts/feishu-sync.mjs                           # 真同步
 node scripts/feishu-sync.mjs --api http://127.0.0.1:54916/plugins/dsh-4quadrant-todo
 ```
 
-数据目录默认 `~/.dsh/four-quadrant-todo`（`DSH_HOME` 覆盖一层，`--data-dir` 再覆盖一层）；`LARK_CLI` 环境变量可指向非 PATH 里的 lark-cli。
+数据目录默认 `~/.dsh/four-quadrant-todo`（`DSH_HOME` 覆盖一层，`--data-dir` 再覆盖一层）。`lark-cli` 的查找顺序：`LARK_CLI` 环境变量 → 飞书连接器配置的 `binDir` → 连接器默认的 `@larksuite/cli` 包 `bin/` → PATH。
 
 策略：面板第三段「同步策略」把当前生效的规则摊开写清楚，并且可以直接改——
 
@@ -120,8 +121,9 @@ node scripts/feishu-sync.mjs --api http://127.0.0.1:54916/plugins/dsh-4quadrant-
 | 0.2.2-rc.1 | 2.0.0 | 已验证（Host 路由 19 条、界面套件全绿） |
 | 0.2.2-rc.5 | 2.0.1 | 已验证（macOS 14 + 桌面端 profile：snapshot 200、41/41 API、39/39 规则、9/9 静态守卫，侧栏「待办中心」已注册） |
 | 0.2.2-rc.5 | 2.2.3 | 已验证（26 条路由补上宿主访问检查；macOS 14 上静态守卫与规则套件全绿） |
+| 0.3.0-rc.2 | 2.3.0 | 已验证（0.3.0-rc.2 桌面端 profile：四个插槽全部 active；2026-12-15 本机测试全绿） |
 
-其他要求：Node.js `>=20`（`package.json` 声明 `engines.dsh = >=0.2.2-rc.1 <0.3.0-0`），profile 装你实际跑的那个。
+其他要求：Node.js `>=20`（`package.json` 声明 `engines.dsh = ^0.3.0-rc.2`），profile 装你实际跑的那个。
 
 ## 🛠 开发
 
@@ -133,12 +135,13 @@ node --check scripts/feishu-sync.mjs
 node tests/host-rules/verify-api-v2.mjs
 node tests/host-rules/verify-host-rules.mjs
 node tests/host-rules/audit-static.mjs
+node tests/host-rules/verify-cli-resolution.mjs
 node tests/ui-check-cards.mjs
 node tests/ui-check-edit.mjs
 node tests/ui-check-drag.mjs
 ```
 
-前三个套件自带宿主（真实 `node:http` + 临时数据目录 `tests/host-rules/.run`），不需要 DSH 在跑，任何平台都能直接执行：macOS 14 上 `verify-api-v2` 63/63、`verify-host-rules` 39/39、`audit-static` 9/9 全绿（2026-11-21 复验，DSH 0.2.2-rc.5；同步接口用 `tests/host-rules/stub-lark-cli.mjs` 假 CLI，不会碰真实飞书账号）。
+前三个套件自带宿主（真实 `node:http` + 临时数据目录 `tests/host-rules/.run`），`verify-cli-resolution` 用临时目录里的假 `lark-cli` 验证解析顺序；都不需要 DSH 在跑，任何平台都能直接执行。2026-12-15 复验（Node 24.19.0）：`verify-api-v2` 63/63、`verify-host-rules` 41/41、`audit-static` 9/9、`verify-cli-resolution` 7/7 全绿（同步接口用 `tests/host-rules/stub-lark-cli.mjs` 假 CLI，不会碰真实飞书账号）。
 
 浏览器套件用无头 Edge 通过 CDP 打开界面，需要宿主在跑（默认 `http://127.0.0.1:3080`，桌面端用 `DSH_TEST_ORIGIN` 指向它自己的端口）；会清空待办再恢复的套件在运行前把完整数据写到 `tests/.run/backups`，中断后用 `node tests/restore-backup.mjs <备份文件>` 导回。
 
