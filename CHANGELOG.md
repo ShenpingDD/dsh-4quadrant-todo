@@ -2,6 +2,11 @@
 
 本文件记录面向使用者的变化。格式参考 [Keep a Changelog](https://keepachangelog.com/zh-CN/1.1.0/)，版本号遵循 [语义化版本](https://semver.org/lang/zh-CN/)。
 
+## [2.3.1] — 2026-12-26
+
+### 变更
+- 首次发布到 npm：`dsh plugin --profile web add dsh-4quadrant-todo`（此前只能从 GitHub 安装）。README 快速开始补充 npm 安装方式，并加上 npm 版本徽章。
+
 ## [2.3.0] — 2026-12-15
 
 ### 变更

@@ -2,6 +2,7 @@
 
 <p>
   <a href="https://github.com/ShenpingDD/dsh-4quadrant-todo/releases/latest"><img alt="release" src="https://img.shields.io/github/v/release/ShenpingDD/dsh-4quadrant-todo?label=release&color=2f6f4f"></a>
+  <a href="https://www.npmjs.com/package/dsh-4quadrant-todo"><img alt="npm" src="https://img.shields.io/npm/v/dsh-4quadrant-todo?color=2f6f4f"></a>
   <a href="LICENSE"><img alt="license" src="https://img.shields.io/github/license/ShenpingDD/dsh-4quadrant-todo?label=license&color=2f6f4f"></a>
   <a href="package.json"><img alt="DSH" src="https://img.shields.io/badge/DSH-0.3.0--rc.2-1f6feb"></a>
   <a href="https://awesome-dsh-plugin.com/p/ShenpingDD/dsh-4quadrant-todo/"><img alt="listed in awesome-dsh-plugin" src="https://img.shields.io/badge/awesome--dsh--plugin-listed-2f6f4f"></a>
@@ -33,11 +34,14 @@
 已收录于 [awesome-dsh-plugin](https://awesome-dsh-plugin.com/p/ShenpingDD/dsh-4quadrant-todo/) 注册表，DSH 桌面端的插件市场可以直接搜到并安装。命令行方式（`<profile>` 换成你实际在跑的那个）：
 
 ```bash
+# 从 npm 安装（推荐）
+dsh plugin --profile web add dsh-4quadrant-todo
+
 # web 端
 dsh plugin --profile web add github:ShenpingDD/dsh-4quadrant-todo
 
 # 桌面端（DSH.app 自己管理 profile，也可在 App 的「插件市场 / 安装本地插件」里装）
-dsh plugin --profile desktop add github:ShenpingDD/dsh-4quadrant-todo
+dsh plugin --profile desktop add dsh-4quadrant-todo
 
 # 本地目录（开发时用，改客户端代码刷新页面即可）
 dsh plugin --profile web add "link:/path/to/dsh-4quadrant-todo"
