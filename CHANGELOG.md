@@ -2,6 +2,14 @@
 
 本文件记录面向使用者的变化。格式参考 [Keep a Changelog](https://keepachangelog.com/zh-CN/1.1.0/)，版本号遵循 [语义化版本](https://semver.org/lang/zh-CN/)。
 
+## [2.4.0] — 2026-12-27
+
+### 变更
+- 适配 DeepSeek Harness 0.4.0-rc.1：`engines.dsh` 从 `^0.3.0-rc.2` 放宽为 `>=0.3.0-rc.2 <0.5.0-0`，同时覆盖 0.3 与 0.4。
+- Timer 服务迁移到 `std:timer`（0.4.0 起 `timer` 服务键与 `ctx.timer` 已移除）：客户端 `inject` 里的 `'timer'` 改为 `'std:timer'`，`ctx.timer.interval(...)` 改为 `ctx.std.timer.interval(...)`；Host 侧 `ctx.get('timer')` 改为 `ctx.get('std:timer')`。`@deepseek-ai/cordis-plugin-timer` 仍随宿主提供，只是服务键变为 `std:timer`。
+- 核对 0.4.0-rc.1 源码后确认无需改动的接口：`ctx.sessions.create/using`、`ctx.uiWorkspace.openSession`、`ctx.layout.selectPanel`、四个客户端插槽，以及 Host 的 `approval/request`、`user-questions/request`、`webServer`、`connection`。
+- 离线测试脚本里的宿主替身同步改为 `std:timer`（`verify-api-v2` 63/63、`verify-host-rules` 41/41、`audit-static` 9/9、`verify-cli-resolution` 7/7）。
+
 ## [2.3.1] — 2026-12-26
 
 ### 变更

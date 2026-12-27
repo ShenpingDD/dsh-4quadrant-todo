@@ -16,7 +16,7 @@
 
 1. 插件仍是一个包 `@local/dsh-todo-center`，Host 半为 `lib/index.js`，Client 半为 `lib/client.js`。`package.json` 与 `cordis.patch.yml` 的结构不变，包版本改为 `2.0.0`。
 2. Host 与 Client 的唯一交互面仍是 `/plugins/dsh-todo-center` 前缀下的 19 条 `exact` HTTP 路由：既有 9 条保留路径，新增 10 条。写请求继续要求 `x-dsh-todo: 1` 与 `content-type: application/json`，全部写入继续进入同一条 Promise 队列。
-3. 提醒由 Host 常驻定时器判定：`ctx.timer.interval` 每 30 秒扫描一次，命中即写 `remindedAt`。界面信号由 Client 半的全局轮询器读取 `GET /reminders` 得到，轮询器放在 `apply` 中，不随面板卸载停止，这样面板关闭时侧栏标记也能在 60 秒内出现。
+3. 提醒由 Host 常驻定时器判定：`ctx.std.timer.interval` 每 30 秒扫描一次，命中即写 `remindedAt`。界面信号由 Client 半的全局轮询器读取 `GET /reminders` 得到，轮询器放在 `apply` 中，不随面板卸载停止，这样面板关闭时侧栏标记也能在 60 秒内出现。
 4. 平台没有通知服务。已核实的可用承载只有 `shell.overlay`（跨列浮动层，`list` 插槽，替换风险 `none`）与平台 `Toast`（只有文字，没有按钮）。提醒浮层使用 `shell.overlay`，作为附加呈现；验收对象是侧栏标记与今日页提醒区。
 5. 统计、今日视图分区、快速录入解析、标签筛选全部在 Client 半完成，新增路由为零。`GET /snapshot` 已返回全量数据，Host 不重复实现按本机时区的周与月边界。
 6. 重复待办的下一条在 `POST /complete` 的同一个写事务内生成。`seriesId` 在链首第一次完成时分配，`generatedFromId` 指向刚完成的条目，去重键是 `seriesId` 与 `dueAt` 的组合。
@@ -29,8 +29,8 @@
 
 | 对象 | 方式 | 结果 |
 | --- | --- | --- |
-| Host 服务目录 | `cordis_inspect_query`，platform `host`，provider `Service`，method `listService` | 含 `webServer`、`timer`、`workspace` 等服务，没有通知、提醒、消息推送类服务键 |
-| 定时器 | `cordis-plugin-timer/lib/index.js:48-74` | `ctx.timer.interval(callback, delay)` 返回处置函数，随当前 fiber 释放；`timeout`、`throttle`、`debounce` 同样可用 |
+| Host 服务目录 | `cordis_inspect_query`，platform `host`，provider `Service`，method `listService` | 含 `webServer`、`std:timer`、`workspace` 等服务，没有通知、提醒、消息推送类服务键 |
+| 定时器 | `cordis-plugin-timer/lib/index.js:48-74` | `ctx.std.timer.interval(callback, delay)` 返回处置函数，随当前 fiber 释放；`timeout`、`throttle`、`debounce` 同样可用 |
 | 全局浮层插槽 | `dsh-cordis-client-runner/lib/client.js:5481-5538` | `shell.overlay` 为 `list` 插槽，作用域 `root`，替换风险 `none`，`id` 必填；层本身点击穿透，条目自行恢复指针事件 |
 | 平台 Toast | `dsh-client-ui-primitives/lib/index.js:3116-3179` | 只有 `text`、`icon`、`anchor`、`holdMs`、`onDone`，没有操作按钮，由 body portal 渲染 |
 | 通知能力 | Host 服务目录与已安装包检索 | 没有通知类服务键与插件包；客户端代码中没有调用浏览器 `Notification` API 的位置 |
@@ -182,8 +182,8 @@ flowchart TD
 
 定时器结构：
 
-1. `apply` 内用 `ctx.effect` 注册 `ctx.timer.interval(scan, 30000)`，返回处置函数；插件卸载时停止。
-2. 注册后用 `ctx.timer.timeout(scan, 5000)` 安排第一次扫描，等 Host 服务完成启动。
+1. `apply` 内用 `ctx.effect` 注册 `ctx.std.timer.interval(scan, 30000)`，返回处置函数；插件卸载时停止。
+2. 注册后用 `ctx.std.timer.timeout(scan, 5000)` 安排第一次扫描，等 Host 服务完成启动。
 3. `scan` 带进行中标记；上一轮未结束时跳过本轮。
 4. `scan` 在写队列内读取数据文件。版本 1 直接返回；版本非法时打印错误并返回；版本 2 时遍历顶层未完成条目，按 `docs/PRD-v2.md` F3 的判定函数计算是否到期。
 5. 命中的条目写入同一个 `remindedAt`；本轮有命中时只写一次文件，没有命中时不写。

@@ -49,7 +49,7 @@ const timer = {
 const ctx = {
   get(serviceName) {
     if (serviceName === 'webServer') return webServer
-    if (serviceName === 'timer') return timer
+    if (serviceName === 'std:timer') return timer
     return undefined
   },
   effect(fn) {

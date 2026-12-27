@@ -4,7 +4,7 @@
   <a href="https://github.com/ShenpingDD/dsh-4quadrant-todo/releases/latest"><img alt="release" src="https://img.shields.io/github/v/release/ShenpingDD/dsh-4quadrant-todo?label=release&color=2f6f4f"></a>
   <a href="https://www.npmjs.com/package/dsh-4quadrant-todo"><img alt="npm" src="https://img.shields.io/npm/v/dsh-4quadrant-todo?color=2f6f4f"></a>
   <a href="LICENSE"><img alt="license" src="https://img.shields.io/github/license/ShenpingDD/dsh-4quadrant-todo?label=license&color=2f6f4f"></a>
-  <a href="package.json"><img alt="DSH" src="https://img.shields.io/badge/DSH-0.3.0--rc.2-1f6feb"></a>
+  <a href="package.json"><img alt="DSH" src="https://img.shields.io/badge/DSH-0.4.0--rc.1-1f6feb"></a>
   <a href="https://awesome-dsh-plugin.com/p/ShenpingDD/dsh-4quadrant-todo/"><img alt="listed in awesome-dsh-plugin" src="https://img.shields.io/badge/awesome--dsh--plugin-listed-2f6f4f"></a>
 </p>
 
@@ -27,7 +27,7 @@
 
 宿主端（`lib/index.js`）在 harness 的 `webServer` 上注册 JSON 路由，负责待办读写、导入导出、提醒与飞书同步；数据落在一个本地 JSON 文件里。除此之外不碰任何东西：不开新窗口、不起独立服务，卸载这个包，面板与待办条一起消失。
 
-> 前提是你已经有一个可用的 DSH 环境（本次发布验证在 **0.3.0-rc.2**）。还没装 DSH 的话请先装它——单独装这个包不会有任何效果。
+> 前提是你已经有一个可用的 DSH 环境（本次发布面向 **0.4.0-rc.1**，并兼容 0.3.0-rc.2 及以上）。还没装 DSH 的话请先装它——单独装这个包不会有任何效果。
 
 ## 🚀 快速开始
 
@@ -126,8 +126,9 @@ node scripts/feishu-sync.mjs --api http://127.0.0.1:54916/plugins/dsh-4quadrant-
 | 0.2.2-rc.5 | 2.0.1 | 已验证（macOS 14 + 桌面端 profile：snapshot 200、41/41 API、39/39 规则、9/9 静态守卫，侧栏「待办中心」已注册） |
 | 0.2.2-rc.5 | 2.2.3 | 已验证（26 条路由补上宿主访问检查；macOS 14 上静态守卫与规则套件全绿） |
 | 0.3.0-rc.2 | 2.3.0 | 已验证（0.3.0-rc.2 桌面端 profile：四个插槽全部 active；2026-12-15 本机测试全绿） |
+| 0.4.0-rc.1 | 2.4.0 | 已适配（Timer 迁移到 `std:timer`；2026-12-27 离线套件全绿） |
 
-其他要求：Node.js `>=20`（`package.json` 声明 `engines.dsh = ^0.3.0-rc.2`），profile 装你实际跑的那个。
+其他要求：Node.js `>=20`（`package.json` 声明 `engines.dsh = >=0.3.0-rc.2 <0.5.0-0`，同时覆盖 0.3 与 0.4），profile 装你实际跑的那个。
 
 ## 🛠 开发
 
@@ -145,7 +146,7 @@ node tests/ui-check-edit.mjs
 node tests/ui-check-drag.mjs
 ```
 
-前三个套件自带宿主（真实 `node:http` + 临时数据目录 `tests/host-rules/.run`），`verify-cli-resolution` 用临时目录里的假 `lark-cli` 验证解析顺序；都不需要 DSH 在跑，任何平台都能直接执行。2026-12-15 复验（Node 24.19.0）：`verify-api-v2` 63/63、`verify-host-rules` 41/41、`audit-static` 9/9、`verify-cli-resolution` 7/7 全绿（同步接口用 `tests/host-rules/stub-lark-cli.mjs` 假 CLI，不会碰真实飞书账号）。
+前三个套件自带宿主（真实 `node:http` + 临时数据目录 `tests/host-rules/.run`），`verify-cli-resolution` 用临时目录里的假 `lark-cli` 验证解析顺序；都不需要 DSH 在跑，任何平台都能直接执行。2026-12-27 复验（Node 24.19.0）：`verify-api-v2` 63/63、`verify-host-rules` 41/41、`audit-static` 9/9、`verify-cli-resolution` 7/7 全绿（同步接口用 `tests/host-rules/stub-lark-cli.mjs` 假 CLI，不会碰真实飞书账号）。
 
 浏览器套件用无头 Edge 通过 CDP 打开界面，需要宿主在跑（默认 `http://127.0.0.1:3080`，桌面端用 `DSH_TEST_ORIGIN` 指向它自己的端口）；会清空待办再恢复的套件在运行前把完整数据写到 `tests/.run/backups`，中断后用 `node tests/restore-backup.mjs <备份文件>` 导回。
 

@@ -50,11 +50,8 @@ const timer = {
 const ctx = {
   get(name) {
     if (name === 'webServer') return webServer
-    if (name === 'timer') return timer
+    if (name === 'std:timer') return timer
     return undefined
-  },
-  get timer() {
-    return timer
   },
   effect(fn) {
     return fn()

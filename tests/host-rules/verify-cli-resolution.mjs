@@ -80,7 +80,7 @@ try {
           }
         }
       }
-      if (serviceName === 'timer') return { interval: () => () => {}, timeout: () => () => {} }
+      if (serviceName === 'std:timer') return { interval: () => () => {}, timeout: () => () => {} }
       if (serviceName === 'configEditor') {
         return {
           configuration() {
